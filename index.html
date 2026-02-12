@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Documental - Alcaldía de Ciénaga de Oro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1400px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: none;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* App Layout */
+        .app-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h1 {
+            font-size: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            font-size: 14px;
+        }
+
+        .app-body {
+            display: flex;
+            height: calc(90vh - 80px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--light);
+            padding: 20px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-header h2 {
+            color: var(--dark);
+            font-size: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: var(--light);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table tr:hover {
+            background: var(--light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-activo {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-central {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-gestion {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-historico {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .scanner-area {
+            border: 3px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            background: var(--light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .scanner-area:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .scanner-area.active {
+            border-color: var(--secondary);
+            background: #d1fae5;
+        }
+
+        .file-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .file-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            position: relative;
+        }
+
+        .file-item img {
+            max-width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .file-item .remove-file {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .app-body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de Login -->
+    <div class="login-container" id="loginScreen">
+        <div class="logo">
+            <h1>📁 Sistema de Gestión Documental</h1>
+            <p>Alcaldía de Ciénaga de Oro</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" required placeholder="Ingrese su usuario">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" required placeholder="Ingrese su contraseña">
+            </div>
+            
+            <button type="submit" class="btn">Iniciar Sesión</button>
+        </form>
+
+        <div style="margin-top: 20px; padding: 15px; background: #eff6ff; border-radius: 8px; font-size: 12px;">
+            <strong>Demo - Usuarios de prueba:</strong><br>
+            • admin / admin123 (Administrador)<br>
+            • archivo / archivo123 (Archivista)<br>
+            • usuario / usuario123 (Usuario básico)
+        </div>
+    </div>
+
+    <!-- Aplicación Principal -->
+    <div class="app-container" id="appScreen">
+        <div class="app-header">
+            <h1>📁 Sistema de Gestión Documental</h1>
+            <div class="user-info">
+                <span>👤 <strong id="currentUser"></strong></span>
+                <button class="btn btn-danger btn-small" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="app-body">
+            <aside class="sidebar">
+                <div class="menu-item active" onclick="showSection('dashboard')">
+                    📊 Inicio
+                </div>
+                <div class="menu-item" onclick="showSection('scanner')">
+                    📷 Digitalizar Documentos
+                </div>
+                <div class="menu-item" onclick="showSection('documentos')">
+                    📄 Gestión de Documentos
+                </div>
+                <div class="menu-item" onclick="showSection('series')">
+                    📚 Series Documentales
+                </div>
+                <div class="menu-item" onclick="showSection('transferencias')">
+                    ↔️ Transferencias
+                </div>
+                <div class="menu-item" onclick="showSection('trd')">
+                    📋 TRD - Tablas de Retención
+                </div>
+                <div class="menu-item" onclick="showSection('consulta')">
+                    🔍 Consulta y Búsqueda
+                </div>
+                <div class="menu-item" onclick="showSection('usuarios')">
+                    👥 Usuarios
+                </div>
+            </aside>
+
+            <main class="content">
+                <!-- Dashboard -->
+                <section id="dashboard" class="section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="totalDocs">0</h3>
+                            <p>Documentos Totales</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            <h3 id="docsActivos">0</h3>
+                            <p>Archivo de Gestión</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                            <h3 id="docsCentral">0</h3>
+                            <p>Archivo Central</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                            <h3 id="docsHistorico">0</h3>
+                            <p>Archivo Histórico</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Documentos Recientes</h2>
+                        </div>
+                        <div class="table-container">
+                            <table id="recentDocsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Título</th>
+                                        <th>Serie</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Scanner de Documentos -->
+                <section id="scanner" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📷 Digitalización de Documentos</h2>
+                        </div>
+
+                        <div class="scanner-area" id="scannerArea" onclick="document.getElementById('fileInput').click()">
+                            <h3>📸 Haz clic para escanear o cargar documentos</h3>
+                            <p>Formatos soportados: PDF, JPG, PNG</p>
+                            <p style="margin-top: 10px; font-size: 12px; color: #6b7280;">
+                                Según Ley 594 de 2000 - Todos los documentos deben ser digitalizados
+                            </p>
+                            <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display: none;" onchange="handleFiles(this.files)">
+                        </div>
+
+                        <div id="filePreview" class="file-preview"></div>
+
+                        <div id="documentMetadata" class="hidden">
+                            <h3 style="margin: 30px 0 20px;">Metadatos del Documento</h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Serie Documental*</label>
+                                    <select id="serieDoc" required>
+                                        <option value="">Seleccione...</option>
+                                        <option value="actas">Actas</option>
+                                        <option value="resoluciones">Resoluciones</option>
+                                        <option value="decretos">Decretos</option>
+                                        <option value="contratos">Contratos</option>
+                                        <option value="correspondencia">Correspondencia</option>
+                                        <option value="informes">Informes</option>
+                                        <option value="nomina">Nómina</option>
+                                        <option value="presupuesto">Presupuesto</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Dependencia*</label>
+                                    <select id="dependencia" required>
+                                        <option value="">Seleccione...</option>
+                                        <option value="despacho">Despacho del Alcalde</option>
+                                        <option value="secretaria-general">Secretaría General</option>
+                                        <option value="hacienda">Secretaría de Hacienda</option>
+                                        <option value="planeacion">Secretaría de Planeación</option>
+                                        <option value="gobierno">Secretaría de Gobierno</option>
+                                        <option value="salud">Secretaría de Salud</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Título del Documento*</label>
+                                    <input type="text" id="tituloDoc" required placeholder="Ej: Acta de reunión mensual">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Número de Radicado</label>
+                                    <input type="text" id="radicado" placeholder="Ej: 2026-001-0001">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Fecha del Documento*</label>
+                                    <input type="date" id="fechaDoc" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Nivel de Acceso*</label>
+                                    <select id="nivelAcceso" required>
+                                        <option value="publico">Público</option>
+                                        <option value="clasificado">Clasificado</option>
+                                        <option value="reservado">Reservado</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción/Asunto</label>
+                                <textarea id="descripcionDoc" rows="3" placeholder="Descripción breve del contenido"></textarea>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary" onclick="saveDocument()">💾 Guardar Documento</button>
+                                <button class="btn" onclick="clearScanner()">🔄 Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gestión de Documentos -->
+                <section id="documentos" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📄 Gestión de Documentos</h2>
+                        </div>
+
+                        <div class="search-bar">
+                            <input type="text" id="searchDocs" placeholder="🔍 Buscar por título, radicado, serie..." oninput="filterDocuments()">
+                        </div>
+
+                        <div class="table-container">
+                            <table id="allDocsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Título</th>
+                                        <th>Serie</th>
+                                        <th>Dependencia</th>
+                                        <th>Fecha</th>
+                                        <th>Archivo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Series Documentales -->
+                <section id="series" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📚 Series Documentales - Ley 594 de 2000</h2>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Serie</th>
+                                        <th>Subserie</th>
+                                        <th>Retención Gestión</th>
+                                        <th>Retención Central</th>
+                                        <th>Disposición Final</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Actas</strong></td>
+                                        <td>Actas de Consejo</td>
+                                        <td>5 años</td>
+                                        <td>10 años</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Resoluciones</strong></td>
+                                        <td>Resoluciones Administrativas</td>
+                                        <td>3 años</td>
+                                        <td>15 años</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Decretos</strong></td>
+                                        <td>Decretos Municipales</td>
+                                        <td>5 años</td>
+                                        <td>Permanente</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Contratos</strong></td>
+                                        <td>Contratos Administrativos</td>
+                                        <td>3 años</td>
+                                        <td>20 años</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Correspondencia</strong></td>
+                                        <td>Correspondencia Recibida/Enviada</td>
+                                        <td>2 años</td>
+                                        <td>5 años</td>
+                                        <td>Selección (CT/E)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Informes</strong></td>
+                                        <td>Informes de Gestión</td>
+                                        <td>3 años</td>
+                                        <td>10 años</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Nómina</strong></td>
+                                        <td>Planillas de Nómina</td>
+                                        <td>5 años</td>
+                                        <td>10 años</td>
+                                        <td>Eliminación</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Presupuesto</strong></td>
+                                        <td>Ejecución Presupuestal</td>
+                                        <td>3 años</td>
+                                        <td>20 años</td>
+                                        <td>Conservación Total</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: #eff6ff; border-radius: 8px;">
+                            <strong>Nota:</strong> Tiempos de retención según Ley 594 de 2000 y Acuerdo AGN 004 de 2013.
+                            <br>CT = Conservación Total | E = Eliminación | S = Selección
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transferencias -->
+                <section id="transferencias" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>↔️ Transferencias Documentales</h2>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>Proceso de Transferencia:</strong> Según la Ley 594 de 2000, los documentos deben transferirse del Archivo de Gestión al Archivo Central cuando cumplen el tiempo de retención establecido en la TRD.
+                        </div>
+
+                        <h3 style="margin: 20px 0;">Crear Nueva Transferencia</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tipo de Transferencia*</label>
+                                <select id="tipoTransferencia">
+                                    <option value="primaria">Primaria (Gestión → Central)</option>
+                                    <option value="secundaria">Secundaria (Central → Histórico)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Dependencia Origen*</label>
+                                <select id="depOrigen">
+                                    <option value="">Seleccione...</option>
+                                    <option value="despacho">Despacho del Alcalde</option>
+                                    <option value="secretaria-general">Secretaría General</option>
+                                    <option value="hacienda">Secretaría de Hacienda</option>
+                                    <option value="planeacion">Secretaría de Planeación</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Observaciones</label>
+                            <textarea id="obsTransferencia" rows="3" placeholder="Notas sobre la transferencia..."></textarea>
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="showAlert('Transferencia creada exitosamente', 'success')">📦 Crear Transferencia</button>
+
+                        <h3 style="margin: 30px 0 15px;">Transferencias Recientes</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tipo</th>
+                                        <th>Dependencia</th>
+                                        <th>Fecha</th>
+                                        <th>Unidades</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>TRF-2026-001</td>
+                                        <td>Primaria</td>
+                                        <td>Secretaría General</td>
+                                        <td>2026-02-01</td>
+                                        <td>15 cajas</td>
+                                        <td><span class="badge badge-activo">Completada</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>TRF-2026-002</td>
+                                        <td>Primaria</td>
+                                        <td>Hacienda</td>
+                                        <td>2026-01-28</td>
+                                        <td>8 cajas</td>
+                                        <td><span class="badge badge-gestion">En proceso</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TRD -->
+                <section id="trd" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📋 Tabla de Retención Documental (TRD)</h2>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>TRD Aprobada:</strong> Según Ley 594 de 2000, Art. 24. La Tabla de Retención Documental es un instrumento archivístico que establece los tiempos de permanencia de los documentos en cada fase de archivo.
+                        </div>
+
+                        <div class="search-bar">
+                            <input type="text" placeholder="🔍 Buscar en TRD...">
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Serie/Subserie</th>
+                                        <th>Archivo Gestión</th>
+                                        <th>Archivo Central</th>
+                                        <th>Disposición Final</th>
+                                        <th>Procedimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>100</td>
+                                        <td><strong>ACTAS</strong></td>
+                                        <td>5 años</td>
+                                        <td>10 años</td>
+                                        <td>CT</td>
+                                        <td>Transferir a Archivo Histórico</td>
+                                    </tr>
+                                    <tr>
+                                        <td>100-01</td>
+                                        <td>Actas de Consejo Municipal</td>
+                                        <td>5 años</td>
+                                        <td>10 años</td>
+                                        <td>CT</td>
+                                        <td>Conservación permanente</td>
+                                    </tr>
+                                    <tr>
+                                        <td>200</td>
+                                        <td><strong>RESOLUCIONES</strong></td>
+                                        <td>3 años</td>
+                                        <td>15 años</td>
+                                        <td>CT</td>
+                                        <td>Transferir a Archivo Histórico</td>
+                                    </tr>
+                                    <tr>
+                                        <td>300</td>
+                                        <td><strong>CONTRATOS</strong></td>
+                                        <td>3 años</td>
+                                        <td>20 años</td>
+                                        <td>CT</td>
+                                        <td>Conservación permanente</td>
+                                    </tr>
+                                    <tr>
+                                        <td>400</td>
+                                        <td><strong>CORRESPONDENCIA</strong></td>
+                                        <td>2 años</td>
+                                        <td>5 años</td>
+                                        <td>S</td>
+                                        <td>Selección y eliminación</td>
+                                    </tr>
+                                    <tr>
+                                        <td>500</td>
+                                        <td><strong>INFORMES</strong></td>
+                                        <td>3 años</td>
+                                        <td>10 años</td>
+                                        <td>CT</td>
+                                        <td>Transferir a Archivo Histórico</td>
+                                    </tr>
+                                    <tr>
+                                        <td>600</td>
+                                        <td><strong>NÓMINA</strong></td>
+                                        <td>5 años</td>
+                                        <td>10 años</td>
+                                        <td>E</td>
+                                        <td>Eliminación total</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: #fef3c7; border-radius: 8px;">
+                            <strong>Convenciones:</strong><br>
+                            CT = Conservación Total | E = Eliminación | S = Selección | M = Microfilmación
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Consulta -->
+                <section id="consulta" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🔍 Consulta y Búsqueda Avanzada</h2>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Serie Documental</label>
+                                <select id="filterSerie">
+                                    <option value="">Todas</option>
+                                    <option value="actas">Actas</option>
+                                    <option value="resoluciones">Resoluciones</option>
+                                    <option value="decretos">Decretos</option>
+                                    <option value="contratos">Contratos</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Archivo</label>
+                                <select id="filterArchivo">
+                                    <option value="">Todos</option>
+                                    <option value="gestion">Gestión</option>
+                                    <option value="central">Central</option>
+                                    <option value="historico">Histórico</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Fecha Desde</label>
+                                <input type="date" id="filterFechaDesde">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Fecha Hasta</label>
+                                <input type="date" id="filterFechaHasta">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Búsqueda por palabras clave</label>
+                            <input type="text" id="filterKeywords" placeholder="Palabras clave en título o descripción">
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="performSearch()">🔍 Buscar</button>
+
+                        <div id="searchResults" style="margin-top: 30px;"></div>
+                    </div>
+                </section>
+
+                <!-- Usuarios -->
+                <section id="usuarios" class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>👥 Gestión de Usuarios</h2>
+                        </div>
+
+                        <button class="btn btn-secondary" style="margin-bottom: 20px;" onclick="showAlert('Función de agregar usuario disponible para administradores', 'success')">➕ Agregar Usuario</button>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Nombre Completo</th>
+                                        <th>Rol</th>
+                                        <th>Dependencia</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>admin</td>
+                                        <td>Administrador del Sistema</td>
+                                        <td><span class="badge badge-activo">Administrador</span></td>
+                                        <td>Sistemas</td>
+                                        <td><span class="badge badge-activo">Activo</span></td>
+                                        <td><button class="btn btn-small">Editar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>archivo</td>
+                                        <td>María González</td>
+                                        <td><span class="badge badge-central">Archivista</span></td>
+                                        <td>Archivo General</td>
+                                        <td><span class="badge badge-activo">Activo</span></td>
+                                        <td><button class="btn btn-small">Editar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>usuario</td>
+                                        <td>Carlos Pérez</td>
+                                        <td><span class="badge badge-gestion">Usuario</span></td>
+                                        <td>Secretaría General</td>
+                                        <td><span class="badge badge-activo">Activo</span></td>
+                                        <td><button class="btn btn-small">Editar</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        let currentUser = null;
+        let documents = [];
+        let scannedFiles = [];
+
+        // Usuarios de demostración
+        const users = {
+            'admin': { password: 'admin123', name: 'Administrador', role: 'admin' },
+            'archivo': { password: 'archivo123', name: 'María González', role: 'archivista' },
+            'usuario': { password: 'usuario123', name: 'Carlos Pérez', role: 'usuario' }
+        };
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (users[username] && users[username].password === password) {
+                currentUser = { username, ...users[username] };
+                document.getElementById('currentUser').textContent = currentUser.name;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'block';
+                loadDashboard();
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        });
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Navegación
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'dashboard') {
+                loadDashboard();
+            } else if (sectionId === 'documentos') {
+                loadAllDocuments();
+            }
+        }
+
+        // Manejo de archivos escaneados
+        function handleFiles(files) {
+            scannedFiles = Array.from(files);
+            displayFilePreview();
+            document.getElementById('documentMetadata').classList.remove('hidden');
+            document.getElementById('scannerArea').classList.add('active');
+        }
+
+        function displayFilePreview() {
+            const preview = document.getElementById('filePreview');
+            preview.innerHTML = '';
+
+            scannedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    fileItem.appendChild(img);
+                } else if (file.type === 'application/pdf') {
+                    fileItem.innerHTML = '<div style="height: 100px; display: flex; align-items: center; justify-content: center; background: #fee2e2; border-radius: 4px; margin-bottom: 8px;"><span style="font-size: 40px;">📄</span></div>';
+                }
+
+                const fileName = document.createElement('p');
+                fileName.textContent = file.name;
+                fileName.style.fontSize = '12px';
+                fileName.style.wordBreak = 'break-word';
+                fileItem.appendChild(fileName);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file';
+                removeBtn.textContent = '×';
+                removeBtn.onclick = () => removeFile(index);
+                fileItem.appendChild(removeBtn);
+
+                preview.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            scannedFiles.splice(index, 1);
+            displayFilePreview();
+            if (scannedFiles.length === 0) {
+                document.getElementById('scannerArea').classList.remove('active');
+            }
+        }
+
+        function clearScanner() {
+            scannedFiles = [];
+            document.getElementById('filePreview').innerHTML = '';
+            document.getElementById('documentMetadata').classList.add('hidden');
+            document.getElementById('scannerArea').classList.remove('active');
+            document.getElementById('tituloDoc').value = '';
+            document.getElementById('radicado').value = '';
+            document.getElementById('descripcionDoc').value = '';
+            document.getElementById('fechaDoc').value = '';
+        }
+
+        // Guardar documento
+        function saveDocument() {
+            if (scannedFiles.length === 0) {
+                showAlert('Debe agregar al menos un archivo', 'error');
+                return;
+            }
+
+            const serie = document.getElementById('serieDoc').value;
+            const dependencia = document.getElementById('dependencia').value;
+            const titulo = document.getElementById('tituloDoc').value;
+            const fecha = document.getElementById('fechaDoc').value;
+            const nivelAcceso = document.getElementById('nivelAcceso').value;
+
+            if (!serie || !dependencia || !titulo || !fecha) {
+                showAlert('Complete todos los campos obligatorios (*)', 'error');
+                return;
+            }
+
+            const newDoc = {
+                id: 'DOC-' + Date.now(),
+                codigo: generateCode(serie),
+                titulo: titulo,
+                serie: serie,
+                dependencia: dependencia,
+                radicado: document.getElementById('radicado').value || 'Sin radicado',
+                fecha: fecha,
+                descripcion: document.getElementById('descripcionDoc').value,
+                nivelAcceso: nivelAcceso,
+                archivo: 'gestion',
+                archivos: scannedFiles.map(f => f.name),
+                usuario: currentUser.username,
+                fechaCreacion: new Date().toISOString()
+            };
+
+            documents.push(newDoc);
+            saveToStorage(); // Guardar en localStorage
+            showAlert('Documento guardado exitosamente', 'success');
+            clearScanner();
+            loadDashboard();
+        }
+
+        function generateCode(serie) {
+            const year = new Date().getFullYear();
+            const count = documents.filter(d => d.serie === serie).length + 1;
+            const serieCode = serie.substring(0, 3).toUpperCase();
+            return `${serieCode}-${year}-${String(count).padStart(4, '0')}`;
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            document.getElementById('totalDocs').textContent = documents.length;
+            document.getElementById('docsActivos').textContent = documents.filter(d => d.archivo === 'gestion').length;
+            document.getElementById('docsCentral').textContent = documents.filter(d => d.archivo === 'central').length;
+            document.getElementById('docsHistorico').textContent = documents.filter(d => d.archivo === 'historico').length;
+
+            const tbody = document.querySelector('#recentDocsTable tbody');
+            tbody.innerHTML = '';
+
+            const recentDocs = documents.slice(-5).reverse();
+            recentDocs.forEach(doc => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${doc.codigo}</td>
+                    <td>${doc.titulo}</td>
+                    <td>${doc.serie}</td>
+                    <td>${doc.fecha}</td>
+                    <td>${getArchivoBadge(doc.archivo)}</td>
+                    <td><button class="btn btn-small" onclick="viewDocument('${doc.id}')">Ver</button></td>
+                `;
+            });
+        }
+
+        // Cargar todos los documentos
+        function loadAllDocuments() {
+            const tbody = document.querySelector('#allDocsTable tbody');
+            tbody.innerHTML = '';
+
+            documents.forEach(doc => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${doc.codigo}</td>
+                    <td>${doc.titulo}</td>
+                    <td>${doc.serie}</td>
+                    <td>${doc.dependencia}</td>
+                    <td>${doc.fecha}</td>
+                    <td>${getArchivoBadge(doc.archivo)}</td>
+                    <td>
+                        <button class="btn btn-small" onclick="viewDocument('${doc.id}')">Ver</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteDocument('${doc.id}')">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+        function filterDocuments() {
+            const searchTerm = document.getElementById('searchDocs').value.toLowerCase();
+            const rows = document.querySelectorAll('#allDocsTable tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function getArchivoBadge(archivo) {
+            const badges = {
+                'gestion': '<span class="badge badge-activo">Gestión</span>',
+                'central': '<span class="badge badge-central">Central</span>',
+                'historico': '<span class="badge badge-historico">Histórico</span>'
+            };
+            return badges[archivo] || '';
+        }
+
+        function viewDocument(id) {
+            const doc = documents.find(d => d.id === id);
+            if (doc) {
+                alert(`Documento: ${doc.titulo}\nCódigo: ${doc.codigo}\nSerie: ${doc.serie}\nFecha: ${doc.fecha}\n\nArchivos adjuntos: ${doc.archivos.join(', ')}`);
+            }
+        }
+
+        function deleteDocument(id) {
+            if (confirm('¿Está seguro de eliminar este documento?')) {
+                documents = documents.filter(d => d.id !== id);
+                saveToStorage(); // Guardar cambios
+                loadAllDocuments();
+                loadDashboard();
+                showAlert('Documento eliminado', 'success');
+            }
+        }
+
+        // Búsqueda avanzada
+        function performSearch() {
+            const serie = document.getElementById('filterSerie').value;
+            const archivo = document.getElementById('filterArchivo').value;
+            const keywords = document.getElementById('filterKeywords').value.toLowerCase();
+
+            let results = documents.filter(doc => {
+                let match = true;
+                if (serie && doc.serie !== serie) match = false;
+                if (archivo && doc.archivo !== archivo) match = false;
+                if (keywords && !doc.titulo.toLowerCase().includes(keywords) && 
+                    !doc.descripcion.toLowerCase().includes(keywords)) match = false;
+                return match;
+            });
+
+            const resultsDiv = document.getElementById('searchResults');
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<div class="alert alert-error">No se encontraron documentos con los criterios especificados.</div>';
+            } else {
+                resultsDiv.innerHTML = `<h3>Resultados de búsqueda: ${results.length} documento(s)</h3>`;
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Título</th>
+                            <th>Serie</th>
+                            <th>Fecha</th>
+                            <th>Archivo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                
+                results.forEach(doc => {
+                    const row = table.querySelector('tbody').insertRow();
+                    row.innerHTML = `
+                        <td>${doc.codigo}</td>
+                        <td>${doc.titulo}</td>
+                        <td>${doc.serie}</td>
+                        <td>${doc.fecha}</td>
+                        <td>${getArchivoBadge(doc.archivo)}</td>
+                        <td><button class="btn btn-small" onclick="viewDocument('${doc.id}')">Ver</button></td>
+                    `;
+                });
+                
+                resultsDiv.appendChild(table);
+            }
+        }
+
+        // Alertas
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const content = document.querySelector('.content');
+            content.insertBefore(alertDiv, content.firstChild);
+            
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Guardar datos en localStorage
+        function saveToStorage() {
+            localStorage.setItem('documents', JSON.stringify(documents));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('documents');
+            if (saved) {
+                documents = JSON.parse(saved);
+            } else {
+                loadSampleData();
+            }
+        }
+
+        // Datos de ejemplo
+        function loadSampleData() {
+            if (documents.length > 0) return; // No cargar si ya hay datos
+            documents = [
+                {
+                    id: 'DOC-001',
+                    codigo: 'ACT-2026-0001',
+                    titulo: 'Acta de Consejo Municipal - Enero 2026',
+                    serie: 'actas',
+                    dependencia: 'secretaria-general',
+                    radicado: '2026-001-0001',
+                    fecha: '2026-01-15',
+                    descripcion: 'Acta de la primera sesión ordinaria del Consejo Municipal',
+                    nivelAcceso: 'publico',
+                    archivo: 'gestion',
+                    archivos: ['acta_enero_2026.pdf'],
+                    usuario: 'admin',
+                    fechaCreacion: '2026-01-15T10:30:00'
+                },
+                {
+                    id: 'DOC-002',
+                    codigo: 'RES-2026-0001',
+                    titulo: 'Resolución de Nombramiento Director de Planeación',
+                    serie: 'resoluciones',
+                    dependencia: 'despacho',
+                    radicado: '2026-001-0002',
+                    fecha: '2026-01-20',
+                    descripcion: 'Nombramiento del nuevo director de planeación municipal',
+                    nivelAcceso: 'publico',
+                    archivo: 'gestion',
+                    archivos: ['resolucion_001_2026.pdf'],
+                    usuario: 'admin',
+                    fechaCreacion: '2026-01-20T14:00:00'
+                },
+                {
+                    id: 'DOC-003',
+                    codigo: 'CON-2026-0001',
+                    titulo: 'Contrato de Obra Pública - Pavimentación Calle 5',
+                    serie: 'contratos',
+                    dependencia: 'planeacion',
+                    radicado: '2026-001-0003',
+                    fecha: '2026-02-01',
+                    descripcion: 'Contrato para pavimentación de la calle 5 entre carreras 3 y 8',
+                    nivelAcceso: 'publico',
+                    archivo: 'gestion',
+                    archivos: ['contrato_pavimentacion.pdf', 'anexos_tecnicos.pdf'],
+                    usuario: 'archivo',
+                    fechaCreacion: '2026-02-01T09:00:00'
+                }
+            ];
+            loadDashboard();
+        }
+
+        // Cargar datos de ejemplo al iniciar
+        loadFromStorage();
+
+        // Establecer fecha actual en el formulario
+        document.getElementById('fechaDoc').valueAsDate = new Date();
+    </script>
+</body>
+</html>
